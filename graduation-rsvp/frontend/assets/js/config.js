@@ -11,5 +11,5 @@ window.APP_CONFIG = Object.freeze({
   EVENT_END: '2026-11-08T13:00:00+07:00',
 
   // Link to the photo album shown after the ceremony (Google Photos / Drive). Leave '' until ready.
-  ALBUM_URL: ''
+  ALBUM_URL: 'https://drive.google.com/drive/folders/1o4ncp4mZQPax25nE9Vl1rxVLwD6hUoGB'
 });
