@@ -369,11 +369,24 @@
     const introSub = document.querySelector('.intro-sub');
     if (introSub) introSub.textContent = 'Cảm ơn bạn đã đến chung vui cùng mình!';
 
-    // The card is replaced by the wish sky (space.js): only the sky and its corner buttons remain
-    document.body.classList.add('sky-mode');
+    // The wish sky (space.js) is the main page; the old card can be reopened from its corner buttons.
+    // MUSIC / FX / SHARE move with whichever page is showing (moving keeps their listeners).
     const slot = document.getElementById('sky-hud-actions');
     const hudActions = document.querySelector('.hud-actions');
-    if (slot && hudActions) slot.prepend(hudActions); // moving keeps the buttons' listeners
+    const cardHeader = hudActions && hudActions.parentElement;
+    const showSky = (sky) => {
+      document.body.classList.toggle('sky-mode', sky);
+      if (slot && hudActions) {
+        if (sky) slot.prepend(hudActions);
+        else cardHeader.appendChild(hudActions);
+      }
+      window.scrollTo({ top: 0 });
+    };
+    showSky(true);
+    const openCard = document.getElementById('open-card-btn');
+    const backToSky = document.getElementById('back-to-sky-btn');
+    if (openCard) openCard.addEventListener('click', () => showSky(false));
+    if (backToSky) backToSky.addEventListener('click', () => showSky(true));
     const skyAlbum = document.getElementById('sky-album-link');
     if (albumUrl && skyAlbum) {
       skyAlbum.href = albumUrl;

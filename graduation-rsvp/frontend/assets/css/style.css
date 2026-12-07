@@ -2251,6 +2251,43 @@ body.sky-mode .sky-hud {
   margin: 0 auto;
 }
 
+/* Old invitation card reopened after the ceremony: a pinned button leads back to the wish sky */
+.back-to-sky-btn {
+  position: fixed;
+  top: max(0.85rem, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 6;
+  display: none;
+  padding: 0.65rem 1.3rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, rgba(121, 82, 179, 0.9), rgba(64, 196, 99, 0.9));
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translateX(-50%);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 18px rgba(185, 163, 224, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: filter var(--transition-fast);
+}
+
+.back-to-sky-btn:hover {
+  filter: brightness(1.12);
+}
+
+body.event-ended:not(.sky-mode) .back-to-sky-btn {
+  display: block;
+}
+
+/* Room for the pinned button above the card */
+body.event-ended:not(.sky-mode) .page-wrapper {
+  padding-top: 3.25rem;
+}
+
 /* Send-a-wish button: bottom center, easy to reach with a thumb; only on the sky page */
 .send-wish-btn {
   position: fixed;
