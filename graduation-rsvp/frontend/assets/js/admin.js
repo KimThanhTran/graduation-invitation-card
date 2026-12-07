@@ -1051,6 +1051,10 @@
       if (accepted || declined) {
         badge.className = `badge ${accepted ? 'badge-yes' : 'badge-no'}`;
         badge.textContent = accepted ? 'Tham dự' : 'Từ chối';
+      } else if (g.status === 'Wish only') {
+        // Sent a wish from the starry-sky page without ever RSVPing (backend WISH_ONLY_STATUS)
+        badge.className = 'badge badge-no';
+        badge.textContent = 'Chỉ gửi lời chúc';
       } else {
         // The sheet cell holds something the backend can't read as Accepted/Declined
         badge.className = 'badge badge-warn';

@@ -14,7 +14,7 @@
   <meta property="og:url" content="https://thanhttk-uef.github.io/graduation-invitation-card/" />
   <meta property="og:title" content="GRADUATION INVITATION 2026 — HUTECH IT" />
   <meta property="og:description" content="Trân trọng kính mời bạn đến dự Lễ Tốt Nghiệp — Khoa Công nghệ thông tin, Đại học HUTECH. Chủ Nhật, 08/11/2026 · Đón khách 10:30 AM · Thu Duc Campus." />
-  <meta property="og:image" content="https://thanhttk-uef.github.io/graduation-invitation-card/graduation-rsvp/frontend/assets/images/og-image.jpg" />
+  <meta property="og:image" content="https://thanhttk-uef.github.io/graduation-invitation-card/graduation-rsvp/frontend/assets/images/og-image.jpg?v=20261207" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -22,7 +22,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="GRADUATION INVITATION 2026 — HUTECH IT" />
   <meta name="twitter:description" content="Trân trọng kính mời bạn đến dự Lễ Tốt Nghiệp — Khoa Công nghệ thông tin, Đại học HUTECH. Chủ Nhật, 08/11/2026 · Đón khách 10:30 AM · Thu Duc Campus." />
-  <meta name="twitter:image" content="https://thanhttk-uef.github.io/graduation-invitation-card/graduation-rsvp/frontend/assets/images/og-image.jpg" />
+  <meta name="twitter:image" content="https://thanhttk-uef.github.io/graduation-invitation-card/graduation-rsvp/frontend/assets/images/og-image.jpg?v=20261207" />
   <meta name="theme-color" content="#0d1117" />
 
   <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans, JetBrains Mono, Orbitron -->
@@ -33,10 +33,38 @@
     rel="stylesheet" />
 
   <!-- Main Styling -->
-  <link rel="stylesheet" href="assets/css/style.css?v=20261109" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261207" />
+  <link rel="stylesheet" href="assets/css/gift.css?v=20261207" />
 </head>
 
 <body class="intro-locked">
+  <!-- Gift-box intro after the ceremony (gift.js / gift.css): drag the ribbon to open -->
+  <div class="gift-intro" id="gift-intro" hidden>
+    <div class="gi-stage" id="gi-stage">
+      <div class="gi-light" aria-hidden="true"></div>
+      <div class="gi-sparkles" id="gi-sparkles" aria-hidden="true"></div>
+      <div class="gi-gift" id="gi-gift">
+        <div class="gi-shadow" aria-hidden="true"></div>
+        <div class="gi-body" aria-hidden="true"></div>
+        <div class="gi-lid" aria-hidden="true"></div>
+        <!-- Ribbon: vertical band over the box, band across the lid, and the bow you drag -->
+        <div class="gi-ribbon" id="gi-ribbon" aria-hidden="true">
+          <div class="gi-band-v"></div>
+          <div class="gi-band-h" id="gi-band-h"></div>
+        </div>
+        <button type="button" class="gi-bow" id="gi-bow"
+          aria-label="Kéo dải ruy băng sang phải để mở quà (hoặc nhấn Enter)">
+          <span class="gi-loop gi-loop-l"></span>
+          <span class="gi-loop gi-loop-r"></span>
+          <span class="gi-knot"></span>
+          <span class="gi-tail gi-tail-l"></span>
+          <span class="gi-tail gi-tail-r"></span>
+        </button>
+      </div>
+    </div>
+    <p class="gi-hint" id="gi-hint">Kéo dải ruy băng sang phải (hoặc xuống dưới) để mở quà 🎀</p>
+  </div>
+
   <!-- Intro gate: the guest's tap to open the card also unlocks background music -->
   <div id="intro-gate" class="intro-gate" role="dialog" aria-modal="true" aria-labelledby="intro-title">
     <div class="intro-inner">
@@ -54,8 +82,68 @@
 
   <!-- Ambient Audio Elements (Web Audio API Synthesized, no external audio file dependencies) -->
 
-  <!-- Fullscreen Matrix Canvas Background -->
-  <canvas id="matrix-canvas" aria-hidden="true"></canvas>
+  <!-- 3D starry-sky background (space.js) -->
+  <canvas id="space-canvas" aria-hidden="true"></canvas>
+
+  <!-- Wishers' names floating in the sky; filled by space.js from wishes.js -->
+  <div id="wish-layer" class="wish-layer"></div>
+
+  <!-- Sky page buttons in the top-right corner (after the ceremony) -->
+  <div class="sky-hud" id="sky-hud">
+    <!-- After the ceremony main.js moves the MUSIC / FX / SHARE buttons in here -->
+    <div class="sky-hud-actions" id="sky-hud-actions">
+      <a class="hud-icon-btn" id="sky-album-link" href="#" target="_blank" rel="noopener noreferrer" hidden>📸 ALBUM</a>
+    </div>
+  </div>
+
+  <!-- Thank-you card shown right after the gift opens (gift.js) -->
+  <div class="wish-modal welcome-card" id="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcome-title" hidden>
+    <div class="wish-modal-backdrop" data-close></div>
+    <div class="wish-modal-card welcome-card-inner">
+      <!-- ===== [NỘI DUNG THIỆP — sửa tiêu đề và đoạn văn tại đây] ===== -->
+      <p class="wish-modal-kicker">🎓 08.11.2026 · HUTECH</p>
+      <h2 class="welcome-title" id="welcome-title">Cảm ơn bạn đã đến chung vui!</h2>
+      <p class="welcome-text">
+        Buổi lễ tốt nghiệp đã khép lại, nhưng những khoảnh khắc hôm ấy sẽ còn ở lại mãi.
+        Cảm ơn bạn vì đã là một phần trong hành trình này — dù có mặt trực tiếp hay gửi lời chúc từ xa. 💚
+      </p>
+      <p class="welcome-sign">— Kim Thanh —</p>
+      <!-- ===== [HẾT NỘI DUNG THIỆP] ===== -->
+      <button type="button" class="btn btn-cyber-primary wish-modal-back" data-close>✨ Ngắm bầu trời lời chúc</button>
+    </div>
+  </div>
+
+  <!-- Send-a-wish button (bottom center, sky page only) and its form (space.js) -->
+  <button type="button" class="send-wish-btn" id="send-wish-btn">✨ Gửi lời chúc</button>
+  <div class="wish-modal" id="send-wish-modal" role="dialog" aria-modal="true" aria-labelledby="send-wish-title" hidden>
+    <div class="wish-modal-backdrop" data-close></div>
+    <form class="wish-modal-card send-wish-form" id="send-wish-form" novalidate>
+      <button type="button" class="wish-modal-close" data-close aria-label="Đóng">×</button>
+      <p class="wish-modal-kicker">✨ Gửi lên bầu trời sao</p>
+      <h3 class="wish-modal-name" id="send-wish-title">Gửi lời chúc</h3>
+      <label class="send-wish-label" for="send-wish-name">Tên của bạn</label>
+      <input type="text" id="send-wish-name" class="wish-input" maxlength="60" autocomplete="name"
+        placeholder="Ví dụ: Nguyễn Văn A" required />
+      <label class="send-wish-label" for="send-wish-message">Lời chúc</label>
+      <textarea id="send-wish-message" class="wish-input" rows="5" maxlength="500"
+        placeholder="Viết đôi lời gửi đến tân cử nhân nhé…" required></textarea>
+      <p class="send-wish-error" id="send-wish-error" role="alert" hidden></p>
+      <button type="submit" class="btn btn-cyber-primary wish-modal-back" id="send-wish-submit">Gửi lời chúc 🚀</button>
+    </form>
+  </div>
+
+  <!-- Wish card opened by clicking a floating name -->
+  <div class="wish-modal" id="wish-modal" role="dialog" aria-modal="true" aria-labelledby="wish-modal-name" hidden>
+    <div class="wish-modal-backdrop" data-close></div>
+    <div class="wish-modal-card">
+      <button type="button" class="wish-modal-close" data-close aria-label="Đóng">×</button>
+      <p class="wish-modal-kicker">✨ Lời chúc từ</p>
+      <h3 class="wish-modal-name" id="wish-modal-name"></h3>
+      <img class="wish-modal-img" id="wish-modal-img" alt="" hidden />
+      <p class="wish-modal-text" id="wish-modal-text"></p>
+      <button type="button" class="btn btn-cyber-primary wish-modal-back" data-close>Quay lại bầu trời sao</button>
+    </div>
+  </div>
 
   <!-- Ambient Glowing Blobs in Background -->
   <div class="ambient-glow glow-cyan" aria-hidden="true"></div>
@@ -534,13 +622,18 @@
   </main>
 
   <!-- Modular Scripts as specified -->
-  <script src="assets/js/matrix.js?v=20261109"></script>
-  <script src="assets/js/countdown.js?v=20261109"></script>
-  <script src="assets/js/config.js?v=20261109"></script>
+  <script src="assets/js/countdown.js?v=20261207"></script>
+  <script src="assets/js/config.js?v=20261207"></script>
   <!-- QR code generator for the check-in code on the ticket -->
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-  <script src="assets/js/rsvp.js?v=20261109"></script>
-  <script src="assets/js/main.js?v=20261109"></script>
+  <script src="assets/js/rsvp.js?v=20261207"></script>
+  <script src="assets/js/main.js?v=20261207"></script>
+  <!-- 3D starry sky with floating wishes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- [Nơi nhập danh sách lời chúc]: assets/js/wishes.js -->
+  <script src="assets/js/wishes.js?v=20261207"></script>
+  <script src="assets/js/space.js?v=20261207"></script>
+  <script src="assets/js/gift.js?v=20261207"></script>
 </body>
 
 </html>

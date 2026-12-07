@@ -1,0 +1,393 @@
+/* ==========================================================================
+   gift.css — gift-box intro shown after the ceremony (logic in gift.js)
+   Drag the ribbon -> ribbon slips off -> lid bounces and flies away with light
+   and sparkles -> the scene fades softly into the wish sky + thank-you card.
+   Only transform and opacity are animated, so it stays smooth (60fps) on phones.
+   ========================================================================== */
+
+.gift-intro {
+  /* ===== [MÀU SẮC — chỉnh tại đây] ===== */
+  --gi-bg-center: #3b2242;   /* nền ấm ở giữa */
+  --gi-bg-edge: #0e0913;     /* nền tối ở viền */
+  --gi-box-light: #f9a8c9;   /* thân hộp — phần sáng */
+  --gi-box-dark: #d9628f;    /* thân hộp — phần tối */
+  --gi-lid-light: #fbc4dc;   /* nắp hộp — mặt trước */
+  --gi-lid-top: #fde2ee;     /* nắp hộp — mặt trên */
+  --gi-ribbon: #fcd34d;      /* ruy băng & nơ */
+  --gi-ribbon-dark: #d99a0b; /* bóng của ruy băng */
+  --gi-light: 255, 214, 120; /* luồng sáng từ hộp (R, G, B) */
+  --gi-hint: #f5e6ff;        /* chữ hướng dẫn */
+  /* ===== [HẾT MÀU SẮC] ===== */
+
+  --gw: min(56vw, 230px);    /* gift width; every part scales from it */
+
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--gw) * 0.28);
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 42%, var(--gi-bg-center) 0%, #1c1024 55%, var(--gi-bg-edge) 100%);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity 1.2s ease;
+}
+
+.gift-intro[hidden] {
+  display: none;
+}
+
+.gift-intro.is-done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gi-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--gw);
+  height: var(--gw);
+  transition: transform 1.2s ease;
+}
+
+/* Phase 3: the gift drifts back slightly while everything fades */
+.gift-intro.is-done .gi-stage {
+  transform: scale(0.92);
+}
+
+/* ---------- The gift (2.5D: front faces + a trapezoid top face on the lid) ---------- */
+.gi-gift {
+  position: relative;
+  width: var(--gw);
+  height: var(--gw);
+  --dx: 0px;     /* drag offset, set by gift.js */
+  --dy: 0px;
+  --p: 0;        /* drag progress 0..1 */
+}
+
+.gi-shadow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -5%;
+  height: 10%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.5), transparent 70%);
+}
+
+.gi-body {
+  position: absolute;
+  left: 7%;
+  bottom: 0;
+  width: 86%;
+  height: 58%;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(90deg, var(--gi-box-dark) 0%, var(--gi-box-light) 38%, var(--gi-box-light) 55%, var(--gi-box-dark) 100%);
+  box-shadow: inset 0 14px 18px -10px rgba(80, 10, 40, 0.55);
+}
+
+.gi-lid {
+  position: absolute;
+  left: 2%;
+  top: 28%;
+  width: 96%;
+  height: 16%;
+  border-radius: 4px 4px 6px 6px;
+  background: linear-gradient(90deg, var(--gi-box-dark) 0%, var(--gi-lid-light) 40%, var(--gi-lid-light) 55%, var(--gi-box-dark) 100%);
+  box-shadow: 0 6px 10px -4px rgba(60, 5, 30, 0.5);
+  will-change: transform, opacity;
+}
+
+/* Top face of the lid seen from slightly above */
+.gi-lid::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 70%;
+  background: linear-gradient(180deg, #fff3f8, var(--gi-lid-top));
+  clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
+}
+
+/* ---------- Ribbon ---------- */
+.gi-ribbon {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* Vertical band over lid + body; leans toward the pull */
+.gi-band-v {
+  position: absolute;
+  left: 50%;
+  top: 17%;
+  bottom: 0;
+  width: 13%;
+  background: linear-gradient(90deg, var(--gi-ribbon-dark), var(--gi-ribbon) 45%, var(--gi-ribbon-dark));
+  transform: translateX(calc(-50% + var(--dx) * 0.12)) skewX(calc(var(--p) * -10deg));
+  transform-origin: 50% 100%;
+}
+
+/* Band tied across the lid; stretches as the bow is pulled */
+.gi-band-h {
+  position: absolute;
+  left: 2%;
+  top: 31%;
+  width: 96%;
+  height: 8%;
+  background: linear-gradient(180deg, var(--gi-ribbon-dark), var(--gi-ribbon) 45%, var(--gi-ribbon-dark));
+  transform: scaleX(calc(1 + var(--p) * 0.45));
+  transform-origin: 0 50%;
+}
+
+/* Bow = the drag handle (follows the finger) */
+.gi-bow {
+  position: absolute;
+  left: 50%;
+  top: 17%;
+  width: 46%;
+  height: 26%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy)));
+  will-change: transform, opacity;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gi-bow:active {
+  cursor: grabbing;
+}
+
+.gi-bow:focus-visible {
+  outline: 2px dashed var(--gi-ribbon);
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+
+.gi-loop,
+.gi-knot,
+.gi-tail {
+  position: absolute;
+  display: block;
+  background: linear-gradient(135deg, var(--gi-ribbon), var(--gi-ribbon-dark));
+}
+
+.gi-loop {
+  top: 8%;
+  width: 46%;
+  height: 70%;
+  border-radius: 50% 50% 45% 45%;
+  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.18);
+}
+
+.gi-loop-l {
+  left: 2%;
+  transform: rotate(-28deg);
+}
+
+.gi-loop-r {
+  right: 2%;
+  transform: rotate(28deg);
+}
+
+.gi-knot {
+  left: 50%;
+  top: 30%;
+  width: 20%;
+  height: 46%;
+  border-radius: 40%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #fde68a, var(--gi-ribbon-dark));
+}
+
+.gi-tail {
+  top: 62%;
+  width: 14%;
+  height: 60%;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+}
+
+.gi-tail-l {
+  left: 34%;
+  transform: rotate(18deg);
+}
+
+.gi-tail-r {
+  right: 34%;
+  transform: rotate(-18deg);
+}
+
+/* Released before 50%: snap back with a little elastic overshoot */
+.gi-gift.is-spring .gi-bow,
+.gi-gift.is-spring .gi-band-v,
+.gi-gift.is-spring .gi-band-h {
+  transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---------- Phase 1: ribbon and bow slip off and fade ---------- */
+.gift-intro.is-untie .gi-ribbon,
+.gift-intro.is-untie .gi-bow {
+  opacity: 0;
+  transition: transform 0.5s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.45s ease;
+}
+
+.gift-intro.is-untie .gi-ribbon {
+  transform: translateX(70%);
+}
+
+.gift-intro.is-untie .gi-bow {
+  transform: translate(calc(-50% + var(--gw) * 1.2), -60%) rotate(35deg);
+}
+
+/* ---------- Phase 2: lid bounces, then flies up and flips away ---------- */
+.gift-intro.is-open .gi-lid {
+  animation: gi-lid-off 0.95s cubic-bezier(0.3, 0, 0.4, 1) forwards;
+}
+
+@keyframes gi-lid-off {
+  0% { transform: none; }
+  18% { transform: translateY(-14%); }
+  32% { transform: translateY(6%); }
+  100% { transform: translate(-25%, -520%) rotate(-38deg) scale(0.85); opacity: 0; }
+}
+
+/* Light pouring out of the box mouth (static gradient; only opacity/scale/rotation animate) */
+.gi-light {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: calc(var(--gw) * 2.8);
+  height: calc(var(--gw) * 2.8);
+  margin: calc(var(--gw) * -1.4) 0 0 calc(var(--gw) * -1.4);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(var(--gi-light), 0.85) 12%, rgba(var(--gi-light), 0.25) 35%, transparent 62%),
+    repeating-conic-gradient(from 0deg, rgba(var(--gi-light), 0.28) 0deg 5deg, transparent 5deg 16deg);
+  /* weighted upward so the light pours out of the mouth rather than around the box */
+  -webkit-mask-image: radial-gradient(ellipse 48% 52% at 50% 32%, #000 30%, transparent 72%);
+  mask-image: radial-gradient(ellipse 48% 52% at 50% 32%, #000 30%, transparent 72%);
+  opacity: 0;
+  transform: scale(0.2);
+  will-change: transform, opacity;
+}
+
+.gift-intro.is-open .gi-light {
+  opacity: 1;
+  transform: scale(1);
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.5s ease;
+  animation: gi-rays 9s linear infinite;
+}
+
+@keyframes gi-rays {
+  to { rotate: 360deg; }
+}
+
+/* Sparkles (spans created by gift.js; each gets --x --y --s --d --c) */
+.gi-sparkles {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 0;
+  height: 0;
+}
+
+.gi-spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 20%, var(--c) 45%, transparent 70%);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: gi-spark 1.3s cubic-bezier(0.15, 0.7, 0.3, 1) var(--d) forwards;
+}
+
+.gi-spark.is-confetti {
+  border-radius: 2px;
+  background: var(--c);
+  height: calc(var(--s) * 0.5);
+}
+
+@keyframes gi-spark {
+  0% { transform: translate(0, 0) scale(0.3) rotate(0); opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translate(var(--x), var(--y)) scale(1) rotate(260deg); opacity: 0; }
+}
+
+/* ---------- Hint text ---------- */
+.gi-hint {
+  max-width: 86vw;
+  padding: 0 1rem;
+  text-align: center;
+  font-family: var(--font-body, sans-serif);
+  font-size: 0.95rem;
+  color: var(--gi-hint);
+  animation: gi-blink 1.6s ease-in-out infinite;
+  transition: opacity 0.3s ease;
+}
+
+@keyframes gi-blink {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+.gift-intro.is-untie .gi-hint {
+  animation: none;
+  opacity: 0;
+}
+
+/* ---------- Thank-you card shown after the gift (reuses the .wish-modal glass card) ---------- */
+.welcome-card-inner {
+  width: min(100%, 520px);
+  padding: 2.25rem 1.75rem 1.75rem;
+  border-color: rgba(253, 230, 138, 0.35);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.9), 0 0 70px rgba(255, 214, 120, 0.22),
+              inset 0 1px 1px rgba(255, 255, 255, 0.2);
+}
+
+/* Thin inner frame for a printed-card feel */
+.welcome-card-inner::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgba(253, 230, 138, 0.28);
+  border-radius: calc(var(--radius-lg, 20px) - 8px);
+  pointer-events: none;
+}
+
+.welcome-title {
+  margin: 0.5rem 0 1rem;
+  font-family: var(--font-heading, sans-serif);
+  font-size: clamp(1.4rem, 5.5vw, 1.9rem);
+  line-height: 1.25;
+  color: #fff;
+  text-shadow: 0 0 22px rgba(255, 214, 120, 0.45);
+}
+
+.welcome-text {
+  margin-bottom: 1rem;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--text-primary, #e6edf3);
+}
+
+.welcome-sign {
+  margin-bottom: 1.5rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.85rem;
+  color: #fde68a;
+}

@@ -14,7 +14,10 @@
  *
  * Actions (POST body JSON):
  * - { action: 'rsvp', name, status: 'Accepted' | 'Declined' }
- * - { action: 'wish', name, message }  -> appends a wish to an existing guest's row
+ * - { action: 'wish', name, message }  -> appends a wish to the guest's row; a name not in the sheet
+ *   gets a new row with Status "Wish only" (wishes sent from the starry-sky page after the ceremony)
+ * - { action: 'wishes' } -> public list of { name, message } for every guest who sent a wish
+ *   (shown as floating names in the starry sky after the ceremony; nothing else from the row is returned)
  * - { action: 'ticket', name, passId, image } -> saves the ticket image (JPEG data URL) to Drive
  *   and writes its link in column G. Only for Accepted guests; the first ticket per guest is kept.
  *
@@ -193,6 +196,15 @@ function listGuests(sheet) {
     .filter(g => g.name);
 }
 
+// Public: only name + wish text of guests who wrote a wish (no status, times or ticket data)
+function publicWishes(sheet) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return [];
+  return sheet.getRange(2, 2, lastRow - 1, 4).getDisplayValues() // B..E: Full Name | Status | Responded At | Wish
+    .map(r => ({ name: String(r[0]).trim(), message: String(r[3]).trim() }))
+    .filter(w => w.name && w.message);
+}
+
 function handleAdminAuth(data) {
   const denied = checkAdminPassword(data);
   if (denied) return denied;
@@ -316,6 +328,7 @@ function doPost(e) {
     if (data.action === 'checkin') return handleCheckIn(data);
     if (data.action === 'uncheckin') return handleUndoCheckIn(data);
     if (data.action === 'regenTicket') return handleRegenTicket(data);
+    if (data.action === 'wishes') return json({ ok: true, wishes: publicWishes(guestSheet()) });
 
     const name = cleanName(data.name);
 
@@ -355,7 +368,10 @@ function doPost(e) {
   }
 }
 
-// Wishes are only accepted from guests who already responded (row must exist)
+// Status for people who only sent a wish (from the starry-sky page) without ever RSVPing
+const WISH_ONLY_STATUS = 'Wish only';
+
+// A wish from a known guest is appended to their row; an unknown name gets a new "Wish only" row
 function saveWish(name, message) {
   if (!message) return json({ error: 'Empty wish' });
 
@@ -364,7 +380,14 @@ function saveWish(name, message) {
   try {
     const sheet = guestSheet();
     const row = findGuestRow(sheet, name);
-    if (row === -1) return json({ error: 'Guest not found' });
+    if (row === -1) {
+      const newRow = sheet.getLastRow() + 1;
+      const now = nowText();
+      // A..F: ID | Full Name | Status | Responded At | Wish | Wished At
+      sheet.getRange(newRow, 1, 1, 6).setValues([[nextGuestId(sheet), safeCell(name), WISH_ONLY_STATUS, '', safeCell(message), now]]);
+      touchUpdated(sheet, newRow, now);
+      return json({ saved: true, isNew: true });
+    }
 
     // Append to any earlier wish on this row instead of overwriting it
     const previous = String(sheet.getRange(row, 5).getValue() || '');

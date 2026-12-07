@@ -90,7 +90,7 @@ body {
   min-height: 100vh;
   position: relative;
   overflow-x: hidden;
-  background: radial-gradient(circle at 50% 10%, #1c1633 0%, #0d1117 65%, #010409 100%);
+  background: radial-gradient(ellipse at 50% 0%, #17112e 0%, #080a16 55%, #02030a 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -101,15 +101,14 @@ body {
 /* --------------------------------------------------------------------------
    3. Background Layers & Fullscreen Canvas
    -------------------------------------------------------------------------- */
-#matrix-canvas {
+#space-canvas {
   position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
   height: 100vh;
-  z-index: 1;
+  z-index: 0;
   pointer-events: none;
-  opacity: 0.65;
 }
 
 #celebration-canvas {
@@ -1989,8 +1988,366 @@ body.intro-locked {
 }
 
 /* Reduced motion preference */
+/* --------------------------------------------------------------------------
+   Starry sky: floating wisher names, sky mode and the wish card (space.js)
+   -------------------------------------------------------------------------- */
+.wish-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1; /* above the sky, below the invitation card */
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wish-star {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.7rem;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  visibility: hidden;
+  will-change: transform, opacity;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wish-dot {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 25%, var(--c) 55%, transparent 75%);
+  box-shadow: 0 0 10px 2px var(--c);
+  animation: wish-pulse 3.2s ease-in-out infinite;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.wish-name {
+  text-shadow: 0 0 6px var(--c), 0 0 2px rgba(0, 0, 0, 0.8);
+  transition: text-shadow var(--transition-fast), color var(--transition-fast);
+}
+
+.wish-star:hover .wish-name,
+.wish-star:focus-visible .wish-name {
+  text-shadow: 0 0 4px #fff, 0 0 14px var(--c), 0 0 30px var(--c);
+}
+
+.wish-star:hover .wish-dot,
+.wish-star:focus-visible .wish-dot {
+  transform: scale(1.7);
+  box-shadow: 0 0 16px 6px var(--c);
+}
+
+.wish-star:focus-visible {
+  outline: 1px dashed var(--c);
+  outline-offset: 2px;
+  border-radius: var(--radius-full);
+}
+
+@keyframes wish-pulse {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+/* Sky mode (after the ceremony): the card is hidden, only the sky and its corner bar remain */
+.page-wrapper {
+  transition: opacity 0.5s ease, transform 0.5s ease, visibility 0.5s;
+}
+
+body.sky-mode {
+  overflow: hidden;
+}
+
+body.sky-mode .page-wrapper {
+  display: none;
+}
+
+body.sky-mode .wish-layer {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+
+body.sky-mode .wish-layer:active {
+  cursor: grabbing;
+}
+
+.sky-hud {
+  position: fixed;
+  top: max(1rem, env(safe-area-inset-top));
+  left: 1rem;
+  right: 1rem;
+  z-index: 5;
+  display: none;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  pointer-events: none; /* empty space lets drags reach the sky */
+}
+
+body.sky-mode .sky-hud {
+  display: flex;
+  animation: sky-hud-in 0.6s ease both;
+}
+
+.sky-hud-actions {
+  pointer-events: auto;
+  background: rgba(13, 17, 23, 0.45);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.sky-hud-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-left: auto;
+  padding: 0.5rem;
+}
+
+.sky-hud-actions .hud-icon-btn {
+  text-decoration: none;
+}
+
+/* .hud-icon-btn sets display, so hidden needs an explicit override */
+.sky-hud [hidden] {
+  display: none !important;
+}
+
+@keyframes sky-hud-in {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Wish card */
+.wish-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.wish-modal[hidden] {
+  display: none;
+}
+
+.wish-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 3, 10, 0.45);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.wish-modal-card {
+  position: relative;
+  width: min(100%, 460px);
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  padding: 2rem 1.75rem 1.5rem;
+  text-align: center;
+  color: var(--text-primary);
+  background:
+    radial-gradient(circle at 20% 0%, rgba(121, 82, 179, 0.35), transparent 55%),
+    radial-gradient(circle at 90% 100%, rgba(64, 196, 99, 0.18), transparent 50%),
+    rgba(22, 27, 34, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.9), 0 0 60px rgba(139, 108, 201, 0.25),
+              inset 0 1px 1px rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  opacity: 0;
+  transform: translateY(16px) scale(0.95);
+  transition: opacity 0.35s ease, transform var(--transition-bounce);
+}
+
+.wish-modal.open .wish-modal-backdrop,
+.wish-modal.open .wish-modal-card {
+  opacity: 1;
+}
+
+.wish-modal.open .wish-modal-card {
+  transform: none;
+}
+
+.wish-modal-close {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--border-glass);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.wish-modal-close:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.wish-modal-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-highlight);
+}
+
+.wish-modal-name {
+  margin: 0.35rem 0 1rem;
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  color: var(--text-pure);
+  text-shadow: 0 0 18px rgba(185, 163, 224, 0.6);
+}
+
+.wish-modal-img {
+  display: block;
+  max-width: 100%;
+  max-height: 260px;
+  margin: 0 auto 1rem;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+
+.wish-modal-img[hidden] {
+  display: none;
+}
+
+.wish-modal-text {
+  margin-bottom: 1.5rem;
+  font-size: 1.02rem;
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.wish-modal-back {
+  margin: 0 auto;
+}
+
+/* Send-a-wish button: bottom center, easy to reach with a thumb; only on the sky page */
+.send-wish-btn {
+  position: fixed;
+  left: 50%;
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  z-index: 5;
+  display: none;
+  padding: 0.85rem 1.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, rgba(64, 196, 99, 0.85), rgba(121, 82, 179, 0.85));
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translateX(-50%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: send-wish-glow 2.4s ease-in-out infinite;
+  transition: transform var(--transition-fast), filter var(--transition-fast);
+}
+
+body.sky-mode .send-wish-btn {
+  display: block;
+}
+
+.send-wish-btn:hover {
+  filter: brightness(1.12);
+  transform: translateX(-50%) translateY(-2px);
+}
+
+@keyframes send-wish-glow {
+  0%, 100% { box-shadow: 0 6px 24px rgba(64, 196, 99, 0.35), 0 0 0 0 rgba(185, 163, 224, 0.45); }
+  50% { box-shadow: 0 6px 24px rgba(121, 82, 179, 0.45), 0 0 0 12px rgba(185, 163, 224, 0); }
+}
+
+.send-wish-form {
+  text-align: left;
+}
+
+.send-wish-form .wish-modal-kicker,
+.send-wish-form .wish-modal-name {
+  text-align: center;
+}
+
+.send-wish-label {
+  display: block;
+  margin: 0.75rem 0 0.35rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.send-wish-form input.wish-input {
+  min-height: 0;
+  resize: none;
+}
+
+.send-wish-error {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  color: #fca5a5;
+}
+
+.send-wish-error[hidden] {
+  display: none;
+}
+
+.send-wish-form .wish-modal-back {
+  display: flex;
+  margin-top: 1.25rem;
+}
+
+/* A just-sent wish: a ring pulses around its star for a few seconds */
+.wish-star.is-new .wish-dot {
+  animation: wish-new 1.2s ease-out 4;
+}
+
+@keyframes wish-new {
+  0% { box-shadow: 0 0 10px 2px var(--c), 0 0 0 0 var(--c); }
+  100% { box-shadow: 0 0 10px 2px var(--c), 0 0 0 22px transparent; }
+}
+
+@media (max-width: 480px) {
+  .wish-star { font-size: 0.85rem; }
+  .sky-hud { gap: 0.6rem; }
+  .wish-modal-card { padding: 1.75rem 1.25rem 1.25rem; }
+  .wish-modal-name { font-size: 1.35rem; }
+}
+
+/* The gift intro is exempt: it only plays when the guest pulls the ribbon themselves */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  :not(.gift-intro, .gift-intro *),
+  :not(.gift-intro, .gift-intro *)::before,
+  :not(.gift-intro, .gift-intro *)::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

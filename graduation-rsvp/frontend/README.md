@@ -9,7 +9,8 @@ Static invitation card built with plain HTML, CSS, and Vanilla JavaScript.
 - `assets/css/admin.css` — admin console styling
 - `assets/js/config.js` — shared config: `API_URL` (Apps Script `/exec` URL),
   `EVENT_END` (after it the card shows a thank-you page) and `ALBUM_URL` (photo album link)
-- `assets/js/matrix.js` — Matrix rain background
+- `assets/js/space.js` — 3D starry-sky background (Three.js) with floating wisher names and the wish card
+- `assets/js/wishes.js` — the wish list shown in the sky (edit this file to add wishes)
 - `assets/js/countdown.js` — graduation countdown
 - `assets/js/rsvp.js` — RSVP form, ticket (with check-in QR) and wishes
 - `assets/js/admin.js` — admin login, dashboard, QR scanner and wish image renderer

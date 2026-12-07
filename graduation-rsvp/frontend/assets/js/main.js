@@ -368,6 +368,24 @@
 
     const introSub = document.querySelector('.intro-sub');
     if (introSub) introSub.textContent = 'Cảm ơn bạn đã đến chung vui cùng mình!';
+
+    // The card is replaced by the wish sky (space.js): only the sky and its corner buttons remain
+    document.body.classList.add('sky-mode');
+    const slot = document.getElementById('sky-hud-actions');
+    const hudActions = document.querySelector('.hud-actions');
+    if (slot && hudActions) slot.prepend(hudActions); // moving keeps the buttons' listeners
+    const skyAlbum = document.getElementById('sky-album-link');
+    if (albumUrl && skyAlbum) {
+      skyAlbum.href = albumUrl;
+      skyAlbum.hidden = false;
+    }
+
+    // The envelope intro is replaced by the drag-the-ribbon gift box (gift.js)
+    const gate = document.getElementById('intro-gate');
+    if (gate && window.GiftIntro) {
+      gate.remove();
+      window.GiftIntro.start();
+    }
   }
 
   /* ========================================================
@@ -378,10 +396,7 @@
     window.SoundFX = new CyberAudioEngine();
     window.BgMusic = new BackgroundMusic('assets/audio/nhacnen.mp4');
 
-    // 2. Initialize Matrix Background
-    if (window.MatrixRain) {
-      new window.MatrixRain('matrix-canvas');
-    }
+    // 2. The 3D starry-sky background starts itself (space.js)
 
     // 3. Initialize Countdown Timer
     if (window.CountdownTimer) {
