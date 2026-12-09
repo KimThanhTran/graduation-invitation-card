@@ -33,8 +33,8 @@
     rel="stylesheet" />
 
   <!-- Main Styling -->
-  <link rel="stylesheet" href="assets/css/style.css?v=20261209k" />
-  <link rel="stylesheet" href="assets/css/gift.css?v=20261209m" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261209p" />
+  <link rel="stylesheet" href="assets/css/gift.css?v=20261209p" />
 </head>
 
 <body class="intro-locked">
@@ -164,8 +164,22 @@
   <div class="sky-hud" id="sky-hud">
     <!-- After the ceremony main.js moves the MUSIC / FX / SHARE buttons in here -->
     <div class="sky-hud-actions" id="sky-hud-actions">
-      <button type="button" class="hud-icon-btn" id="open-card-btn" title="Xem lại thiệp mời">💌 THIỆP</button>
-      <a class="hud-icon-btn" id="sky-album-link" href="#" target="_blank" rel="noopener noreferrer" hidden>📸 ALBUM</a>
+      <button type="button" class="hud-icon-btn" id="save-sky-btn" title="Lưu ảnh bầu trời lời chúc" aria-label="Lưu ảnh bầu trời lời chúc"><span aria-hidden="true">🖼️</span><span class="hud-label">LƯU ẢNH</span></button>
+      <button type="button" class="hud-icon-btn" id="open-card-btn" title="Xem lại thiệp mời" aria-label="Xem lại thiệp mời"><span aria-hidden="true">💌</span><span class="hud-label">THIỆP</span></button>
+      <a class="hud-icon-btn" id="sky-album-link" href="#" target="_blank" rel="noopener noreferrer" aria-label="Album ảnh buổi lễ" hidden><span aria-hidden="true">📸</span><span class="hud-label">ALBUM</span></a>
+    </div>
+  </div>
+
+  <!-- Snapshot of the wish sky (space.js, LƯU ẢNH button) -->
+  <div class="wish-modal sky-photo-modal" id="sky-photo-modal" role="dialog" aria-modal="true" aria-labelledby="sky-photo-title" hidden>
+    <div class="wish-modal-backdrop" data-close></div>
+    <div class="wish-modal-card">
+      <button type="button" class="wish-modal-close" data-close aria-label="Đóng">✕</button>
+      <p class="wish-modal-kicker">✨ GRADUATION 2026</p>
+      <h3 class="wish-modal-name" id="sky-photo-title">Bầu trời lời chúc</h3>
+      <img class="sky-photo-img" id="sky-photo-img" alt="Ảnh chụp bầu trời lời chúc" />
+      <p class="sky-photo-hint">Trên điện thoại: nhấn giữ ảnh để lưu</p>
+      <a class="btn btn-cyber-primary wish-modal-back" id="sky-photo-download" download="bau-troi-loi-chuc.png" href="#">⬇ Tải ảnh</a>
     </div>
   </div>
 
@@ -708,9 +722,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <!-- [Nơi nhập danh sách lời chúc]: assets/js/wishes.js -->
   <script src="assets/js/wishes.js?v=20261207b"></script>
-  <script src="assets/js/space.js?v=20261209k"></script>
+  <script src="assets/js/space.js?v=20261209p"></script>
   <script src="assets/js/warp.js?v=20261209d"></script>
-  <script src="assets/js/gift.js?v=20261209e"></script>
+  <script src="assets/js/gift.js?v=20261209p"></script>
 </body>
 
 </html>

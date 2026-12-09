@@ -462,6 +462,77 @@
   }
 
   /* ----------------------------------------------------------------
+   * [LƯU ẢNH] Snapshot of the wish sky
+   * ---------------------------------------------------------------- */
+  // Copy the names currently on screen (as laid out by the render loop) onto a 2D canvas
+  function drawNames(g, items) {
+    g.textBaseline = 'middle';
+    g.textAlign = 'left';
+    for (const it of items) {
+      if (it.btn.style.visibility === 'hidden') continue;
+      const dot = it.btn.querySelector('.wish-dot').getBoundingClientRect();
+      const label = it.btn.querySelector('.wish-name');
+      const box = label.getBoundingClientRect();
+      if (!box.width) continue;
+      const cs = getComputedStyle(label);
+      const scale = box.height / label.offsetHeight || 1;
+      const color = it.btn.style.getPropertyValue('--c') || '#ff2a85';
+      g.globalAlpha = parseFloat(it.btn.style.opacity) || 1;
+      g.shadowColor = color;
+      g.shadowBlur = 10;
+      // four-point sparkle, same shape as .wish-dot::before
+      const cx = dot.left + dot.width / 2, cy = dot.top + dot.height / 2, r = dot.width / 2, q = r * 0.2;
+      g.fillStyle = color;
+      g.beginPath();
+      g.moveTo(cx, cy - r); g.lineTo(cx + q, cy - q); g.lineTo(cx + r, cy); g.lineTo(cx + q, cy + q);
+      g.lineTo(cx, cy + r); g.lineTo(cx - q, cy + q); g.lineTo(cx - r, cy); g.lineTo(cx - q, cy - q);
+      g.closePath();
+      g.fill();
+      g.fillStyle = '#fff';
+      g.beginPath();
+      g.arc(cx, cy, r * 0.25, 0, Math.PI * 2);
+      g.fill();
+      g.font = cs.fontWeight + ' ' + (parseFloat(cs.fontSize) * scale).toFixed(1) + 'px ' + cs.fontFamily;
+      g.shadowBlur = 6;
+      g.fillText(label.textContent, box.left, box.top + box.height / 2);
+    }
+    g.globalAlpha = 1;
+    g.shadowBlur = 0;
+  }
+
+  // Shows the picture in a modal: a download link for computers, long-press to save on phones
+  function initSnapshot(capture) {
+    const btn = document.getElementById('save-sky-btn');
+    const modal = document.getElementById('sky-photo-modal');
+    const img = document.getElementById('sky-photo-img');
+    const link = document.getElementById('sky-photo-download');
+    if (!btn || !modal || !img || !link) return { isOpen: false };
+    let url = '';
+    let lastFocus = null;
+    const close = () => {
+      modal.classList.remove('open');
+      modal.hidden = true;
+      if (lastFocus) lastFocus.focus({ preventScroll: true });
+    };
+    modal.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) close(); });
+    btn.addEventListener('click', () => {
+      lastFocus = btn;
+      capture().toBlob((blob) => {
+        if (!blob) return;
+        if (url) URL.revokeObjectURL(url);
+        url = URL.createObjectURL(blob);
+        img.src = url;
+        link.href = url;
+        modal.hidden = false;
+        requestAnimationFrame(() => modal.classList.add('open'));
+        link.focus({ preventScroll: true });
+      }, 'image/png');
+    });
+    return { get isOpen() { return !modal.hidden; } };
+  }
+
+  /* ----------------------------------------------------------------
    * Main
    * ---------------------------------------------------------------- */
   function init() {
@@ -540,7 +611,32 @@
       item.btn.classList.add('is-new');
       setTimeout(() => item.btn.classList.remove('is-new'), 5000);
     });
-    const anyOpen = () => modal.isOpen || sendForm.isOpen;
+    const photo = initSnapshot(() => {
+      // Draw the sky right after a fresh render (no preserveDrawingBuffer needed), then the names on top
+      const out = document.createElement('canvas');
+      out.width = Math.round(width * pixelRatio);
+      out.height = Math.round(height * pixelRatio);
+      const g = out.getContext('2d');
+      const bg = g.createRadialGradient(out.width / 2, 0, 0, out.width / 2, 0, Math.max(out.width, out.height));
+      bg.addColorStop(0, '#2a0f24');
+      bg.addColorStop(0.55, '#0d0610');
+      bg.addColorStop(1, '#050306');
+      g.fillStyle = bg;
+      g.fillRect(0, 0, out.width, out.height);
+      if (renderer) {
+        renderer.render(scene, camera);
+        g.drawImage(renderer.domElement, 0, 0, out.width, out.height);
+      }
+      g.scale(pixelRatio, pixelRatio);
+      drawNames(g, items);
+      // caption
+      g.textAlign = 'center';
+      g.font = '600 14px "Space Grotesk", sans-serif';
+      g.fillStyle = 'rgba(255, 214, 235, 0.85)';
+      g.fillText('✨ Bầu trời lời chúc · Graduation 2026', width / 2, height - 18);
+      return out;
+    });
+    const anyOpen = () => modal.isOpen || sendForm.isOpen || photo.isOpen;
 
     // --- Input: mouse tilt everywhere, drag/swipe to turn in sky mode (body.sky-mode, set by main.js) ---
     window.addEventListener('pointermove', (e) => {

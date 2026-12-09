@@ -2004,8 +2004,9 @@ body.intro-locked {
   top: 0;
   left: 0;
   display: flex;
+  flex-direction: column;   /* star on top, name underneath */
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.3rem;
   padding: 0.4rem 0.7rem;
   border: 0;
   background: none;
@@ -2022,15 +2023,23 @@ body.intro-locked {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* The star: a four-point sparkle (clip-path on ::before; the glow lives on the parent so it is not clipped) */
 .wish-dot {
-  width: 10px;
-  height: 10px;
+  position: relative;
+  width: 18px;
+  height: 18px;
   flex: 0 0 auto;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff 0 25%, var(--c) 55%, transparent 75%);
-  box-shadow: 0 0 10px 2px var(--c);
+  filter: drop-shadow(0 0 3px var(--c)) drop-shadow(0 0 7px var(--c));
   animation: wish-pulse 3.2s ease-in-out infinite;
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  transition: transform var(--transition-fast);
+}
+
+.wish-dot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #fff 0 22%, var(--c) 60%);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
 }
 
 .wish-name {
@@ -2045,8 +2054,7 @@ body.intro-locked {
 
 .wish-star:hover .wish-dot,
 .wish-star:focus-visible .wish-dot {
-  transform: scale(1.7);
-  box-shadow: 0 0 16px 6px var(--c);
+  transform: scale(1.6) rotate(45deg);
 }
 
 .wish-star:focus-visible {
@@ -2364,13 +2372,21 @@ body.sky-mode .send-wish-btn {
 }
 
 /* A just-sent wish: a ring pulses around its star for a few seconds */
-.wish-star.is-new .wish-dot {
+.wish-dot::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.wish-star.is-new .wish-dot::after {
   animation: wish-new 1.2s ease-out 4;
 }
 
 @keyframes wish-new {
-  0% { box-shadow: 0 0 10px 2px var(--c), 0 0 0 0 var(--c); }
-  100% { box-shadow: 0 0 10px 2px var(--c), 0 0 0 22px transparent; }
+  0% { box-shadow: 0 0 0 0 var(--c); opacity: 1; }
+  100% { box-shadow: 0 0 0 22px transparent; opacity: 1; }
 }
 
 @media (max-width: 480px) {
@@ -2464,4 +2480,51 @@ body.sky-mode .wish-star {
 .back-to-sky-btn {
   background: linear-gradient(135deg, rgba(255, 42, 133, 0.9), rgba(157, 23, 77, 0.9));
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 18px rgba(255, 42, 133, 0.4);
+}
+
+/* Wish-sky snapshot (LƯU ẢNH) */
+.sky-photo-img {
+  display: block;
+  width: 100%;
+  max-height: 55vh;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 42, 133, 0.35);
+}
+
+.sky-photo-hint {
+  margin: 0.6rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.sky-photo-modal .wish-modal-back {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+  text-decoration: none;
+}
+
+/* Phones: one row of icon-only buttons, each at least 44x44 so they are easy to tap */
+@media (max-width: 480px) {
+  .sky-hud-actions {
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+    padding: 0.4rem;
+  }
+
+  .sky-hud-actions .hud-icon-btn {
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 0.5rem;
+    font-size: 1rem;
+  }
+
+  .sky-hud-actions .hud-label,
+  .sky-hud-actions .music-text,
+  .sky-hud-actions .sound-text,
+  .sky-hud-actions .share-text {
+    display: none;
+  }
 }
