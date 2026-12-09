@@ -18,7 +18,7 @@
   const AUTO_YAW = REDUCED ? 0.006 : 0.025; // radians per second the sky drifts by itself
   const NAME_NEAR = 90;                       // names sit 90..260 units from the viewer
   const NAME_FAR = 260;
-  const NAME_COLORS = ['#40c463', '#b9a3e0', '#58a6ff', '#f9a8d4', '#fde68a', '#7dd3fc'];
+  const NAME_COLORS = ['#ff2a85', '#f9a8d4', '#ffffff', '#f472b6', '#e9d5ff', '#fbcfe8'];  // pink & black theme
 
   // Standard-normal random number (Box–Muller) for natural-looking clustering
   function gauss() {
@@ -76,7 +76,7 @@
     const pos = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
     const size = new Float32Array(count);
-    const tints = [[1, 1, 1], [0.8, 0.88, 1], [1, 0.92, 0.8], [0.85, 0.8, 1], [0.8, 1, 0.9]];
+    const tints = [[1, 1, 1], [1, 0.82, 0.9], [1, 0.92, 0.95], [0.9, 0.8, 1], [1, 0.75, 0.86]];
     const v = new THREE.Vector3();
     for (let i = 0; i < count; i++) {
       v.set(gauss(), gauss(), gauss()).normalize().multiplyScalar(400 + Math.random() * 600);
@@ -131,7 +131,7 @@
 
   function buildNebulae(group, basis) {
     const tex = glowTexture();
-    const colors = [0x7952b3, 0x3b82f6, 0xdb2777, 0x40c463, 0x8b6cc9, 0x0ea5e9];
+    const colors = [0xff2a85, 0x9d174d, 0x7e22ce, 0xdb2777, 0x6b21a8, 0xf472b6];  // pink & purple nebulae
     for (let i = 0; i < 14; i++) {
       const theta = gauss() * 1.2;
       const p = basis.u.clone().multiplyScalar(Math.cos(theta))
@@ -579,6 +579,11 @@
     function frame(now) {
       const dt = Math.min((now - last) / 1000, 0.1);
       last = now;
+      // The warp tunnel (warp.js) covers the sky: skip drawing so it gets the whole GPU
+      if (document.body.classList.contains('is-warping')) {
+        rafId = requestAnimationFrame(frame);
+        return;
+      }
 
       speed += ((anyOpen() ? 0.04 : 1) - speed) * Math.min(1, dt * 3);
       simTime += dt * speed;

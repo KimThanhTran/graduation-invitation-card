@@ -33,8 +33,8 @@
     rel="stylesheet" />
 
   <!-- Main Styling -->
-  <link rel="stylesheet" href="assets/css/style.css?v=20261207b" />
-  <link rel="stylesheet" href="assets/css/gift.css?v=20261207b" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261209k" />
+  <link rel="stylesheet" href="assets/css/gift.css?v=20261209m" />
 </head>
 
 <body class="intro-locked">
@@ -45,24 +45,96 @@
       <div class="gi-sparkles" id="gi-sparkles" aria-hidden="true"></div>
       <div class="gi-gift" id="gi-gift">
         <div class="gi-shadow" aria-hidden="true"></div>
-        <div class="gi-body" aria-hidden="true"></div>
-        <div class="gi-lid" aria-hidden="true"></div>
-        <!-- Ribbon: vertical band over the box, band across the lid, and the bow you drag -->
-        <div class="gi-ribbon" id="gi-ribbon" aria-hidden="true">
-          <div class="gi-band-v"></div>
-          <div class="gi-band-h" id="gi-band-h"></div>
+        <div class="gi-dust" id="gi-dust" aria-hidden="true"></div>
+        <div class="gi-float">
+          <div class="gi-core" aria-hidden="true"></div>
+          <!-- Isometric glass box: body faces + lid faces (gift.css) -->
+          <div class="gi-box" aria-hidden="true">
+            <div class="gi-face gi-f-bottom"></div>
+            <div class="gi-face gi-f-back"></div>
+            <div class="gi-face gi-f-left"></div>
+            <div class="gi-face gi-f-right"></div>
+            <div class="gi-face gi-f-front"></div>
+            <div class="gi-lid">
+              <div class="gi-face gi-l-back"></div>
+              <div class="gi-face gi-l-left"></div>
+              <div class="gi-face gi-l-right"></div>
+              <div class="gi-face gi-l-front"></div>
+              <div class="gi-face gi-l-top"></div>
+            </div>
+          </div>
+          <!-- Silk strand that stretches from the lid to the bow while you drag -->
+          <div class="gi-ribbon" aria-hidden="true"><div class="gi-strand"></div></div>
+          <button type="button" class="gi-bow" id="gi-bow"
+            aria-label="Kéo ruy băng để mở hộp (hoặc nhấn Enter)">
+            <!-- Satin bow lying flat on the lid (SVG; gift.css tilts it onto the lid's isometric plane).
+                 viewBox 200x200 = the lid top; bottom edge = front edge of the lid -->
+            <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+              <defs>
+                <!-- same shapes as before; reused for the shadow layer and the satin layer -->
+                <path id="gi-loop-a" d="M100,100 C80,77 42,60 22,72 C8,81 13,103 34,107 C56,111 82,106 100,100 Z" />
+                <path id="gi-loop-b" d="M100,100 C89,80 64,57 49,61 C38,65 41,80 56,86 C72,92 89,96 100,100 Z" />
+                <path id="gi-tail-l" d="M96,104 C90,135 80,166 71,200 L85,200 C92,167 99,137 104,107 Z" />
+                <path id="gi-tail-r" d="M104,104 C110,135 120,166 129,200 L115,200 C108,167 101,137 96,107 Z" />
+                <!-- [MÀU NƠ] metallic pink satin -->
+                <linearGradient id="gi-bow-g" x1="0" y1="0" x2="0.35" y2="1">
+                  <stop offset="0" stop-color="#ff85c0" />
+                  <stop offset="0.5" stop-color="#ff1a75" />
+                  <stop offset="1" stop-color="#b30047" />
+                </linearGradient>
+                <radialGradient id="gi-knot-glow">
+                  <stop offset="0" stop-color="#fff" stop-opacity="1" />
+                  <stop offset="0.35" stop-color="#ffd6eb" stop-opacity="0.85" />
+                  <stop offset="1" stop-color="#ff85c0" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="gi-shine-g" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#fff" stop-opacity="0" />
+                  <stop offset="0.5" stop-color="#fff" stop-opacity="0.6" />
+                  <stop offset="1" stop-color="#fff" stop-opacity="0" />
+                </linearGradient>
+                <filter id="gi-bow-blur" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="3" />
+                </filter>
+                <clipPath id="gi-bow-clip">
+                  <use href="#gi-loop-a" /><use href="#gi-loop-a" transform="translate(200 0) scale(-1 1)" />
+                  <use href="#gi-loop-b" /><use href="#gi-loop-b" transform="translate(200 0) scale(-1 1)" />
+                </clipPath>
+              </defs>
+              <!-- drop shadow under the whole bow, lifting it off the glass lid -->
+              <g class="gi-bow-shadow" transform="translate(3 6)" filter="url(#gi-bow-blur)">
+                <use href="#gi-tail-l" /><use href="#gi-tail-r" />
+                <use href="#gi-loop-a" /><use href="#gi-loop-a" transform="translate(200 0) scale(-1 1)" />
+                <use href="#gi-loop-b" /><use href="#gi-loop-b" transform="translate(200 0) scale(-1 1)" />
+              </g>
+              <!-- tails run to the front edge, then drape over it (drapes: .gi-l-front::before) -->
+              <use class="gi-satin" href="#gi-tail-l" />
+              <use class="gi-satin" href="#gi-tail-r" />
+              <!-- lower, wider loops -->
+              <use class="gi-satin" href="#gi-loop-a" />
+              <use class="gi-satin" href="#gi-loop-a" transform="translate(200 0) scale(-1 1)" />
+              <!-- upper, slimmer loops (second tier) -->
+              <use class="gi-satin" href="#gi-loop-b" />
+              <use class="gi-satin" href="#gi-loop-b" transform="translate(200 0) scale(-1 1)" />
+              <!-- inner folds + thin white highlights along the satin edges -->
+              <path class="gi-crease" d="M98,101 C78,93 50,88 33,95" />
+              <path class="gi-crease" d="M102,101 C122,93 150,88 167,95" />
+              <path class="gi-hl" d="M96,97 C78,80 46,66 27,75" />
+              <path class="gi-hl" d="M104,97 C122,80 154,66 173,75" />
+              <path class="gi-hl" d="M97,95 C88,80 66,63 52,65" />
+              <path class="gi-hl" d="M103,95 C112,80 134,63 148,65" />
+              <!-- small knot with a soft white-pink glow -->
+              <ellipse class="gi-satin" cx="100" cy="101" rx="8" ry="7" />
+              <circle class="gi-knot-glow" cx="100" cy="100" r="15" fill="url(#gi-knot-glow)" />
+              <!-- light sweeping across the loops (shimmer) -->
+              <g clip-path="url(#gi-bow-clip)">
+                <rect class="gi-shine" x="-60" y="40" width="34" height="120" fill="url(#gi-shine-g)" />
+              </g>
+            </svg>
+          </button>
         </div>
-        <button type="button" class="gi-bow" id="gi-bow"
-          aria-label="Kéo dải ruy băng sang phải để mở quà (hoặc nhấn Enter)">
-          <span class="gi-loop gi-loop-l"></span>
-          <span class="gi-loop gi-loop-r"></span>
-          <span class="gi-knot"></span>
-          <span class="gi-tail gi-tail-l"></span>
-          <span class="gi-tail gi-tail-r"></span>
-        </button>
       </div>
     </div>
-    <p class="gi-hint" id="gi-hint">Kéo dải ruy băng sang phải (hoặc xuống dưới) để mở quà 🎀</p>
+    <p class="gi-hint" id="gi-hint">Kéo ruy băng để mở hộp 🎀</p>
   </div>
 
   <!-- Intro gate: the guest's tap to open the card also unlocks background music -->
@@ -636,8 +708,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <!-- [Nơi nhập danh sách lời chúc]: assets/js/wishes.js -->
   <script src="assets/js/wishes.js?v=20261207b"></script>
-  <script src="assets/js/space.js?v=20261207b"></script>
-  <script src="assets/js/gift.js?v=20261207b"></script>
+  <script src="assets/js/space.js?v=20261209k"></script>
+  <script src="assets/js/warp.js?v=20261209d"></script>
+  <script src="assets/js/gift.js?v=20261209e"></script>
 </body>
 
 </html>

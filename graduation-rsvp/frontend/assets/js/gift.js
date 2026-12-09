@@ -4,7 +4,8 @@
  *  1. Drag the bow/ribbon right (or down) with mouse or finger: the ribbon stretches with the pull.
  *     Let go below 50% -> it springs back; past 50% -> the box opens by itself.
  *  2. Ribbon slips off -> lid bounces and flies away -> golden light + sparkles pour out.
- *  3. The whole scene fades gently into the wish sky and the thank-you card opens (no flash).
+ *  3. warp.js flies through a nebula tunnel into the wish sky, then the thank-you card opens
+ *     (without WebGL the scene just fades into the sky).
  * Styles and colors: gift.css. Card text: #welcome-card in index.html.
  */
 (function () {
@@ -14,7 +15,8 @@
   const T_LID = 380;      // after release: ribbon slips off, then the lid opens
   const T_DONE = 1700;    // light has poured out -> fade into the sky and show the card
   const SPARKLES = window.matchMedia('(max-width: 640px)').matches ? 26 : 40;
-  const SPARK_COLORS = ['#fde68a', '#fbbf24', '#f9a8d4', '#ffffff', '#c4b5fd', '#86efac'];
+  const DUST = 12;        // star-dust specks floating around the idle gift
+  const SPARK_COLORS = ['#f9a8d4', '#f472b6', '#ffffff', '#fbcfe8', '#c4b5fd', '#ec4899'];
   // ===== [HẾT] =====
 
   const OPEN_AT = 0.5; // pull past 50% of the gift width opens it
@@ -34,6 +36,23 @@
       frag.appendChild(s);
     }
     container.appendChild(frag);
+  }
+
+  // Idle star dust drifting around the gift (looping CSS animation per speck)
+  function makeDust(container, width) {
+    if (!container) return;
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    for (let i = 0; i < DUST; i++) {
+      const s = document.createElement('span');
+      s.style.setProperty('--x0', rnd(-0.75, 0.75) * width + 'px');
+      s.style.setProperty('--y0', rnd(-0.55, 0.4) * width + 'px');
+      s.style.setProperty('--mx', rnd(-20, 20).toFixed(0) + 'px');
+      s.style.setProperty('--my', rnd(-60, -25).toFixed(0) + 'px');
+      s.style.setProperty('--s', rnd(3, 7).toFixed(1) + 'px');
+      s.style.setProperty('--t', rnd(3.5, 6.5).toFixed(2) + 's');
+      s.style.setProperty('--d', rnd(-6, 0).toFixed(2) + 's');
+      container.appendChild(s);
+    }
   }
 
   // Thank-you card that appears after the gift; closing it reveals the wish sky
@@ -61,6 +80,7 @@
     if (!root || !gift || !bow) return;
 
     root.hidden = false;
+    makeDust(document.getElementById('gi-dust'), gift.offsetWidth);
     document.body.classList.add('intro-locked');
 
     let drag = null;
@@ -70,6 +90,8 @@
       gift.style.setProperty('--dx', dx.toFixed(1) + 'px');
       gift.style.setProperty('--dy', dy.toFixed(1) + 'px');
       gift.style.setProperty('--p', p.toFixed(3));
+      gift.style.setProperty('--len', Math.hypot(dx, dy).toFixed(1) + 'px');
+      gift.style.setProperty('--ang', Math.atan2(dy, dx).toFixed(3) + 'rad');
     };
 
     // --- Opening sequence (phase 1 -> 2 -> 3) ---
@@ -84,13 +106,22 @@
       setTimeout(() => {
         makeSparkles(document.getElementById('gi-sparkles'), gift.offsetWidth);
         root.classList.add('is-open');                      // phase 2: lid off, light, sparkles
+        // Warp tunnel (warp.js) sucks the gift into a vortex and flies to the sky
+        const warped = window.WarpIntro && window.WarpIntro.play(() => {
+          document.body.classList.remove('intro-locked');
+          root.remove();
+          openWelcomeCard();
+        });
+        if (warped) root.classList.add('is-warp');
+        else setTimeout(fadeToSky, T_DONE - T_LID);         // no WebGL: plain soft fade
       }, T_LID);
-      setTimeout(() => {
-        document.body.classList.remove('intro-locked');
-        root.classList.add('is-done');                      // phase 3: soft fade into the sky
-        setTimeout(openWelcomeCard, 500);
-        setTimeout(() => root.remove(), 1300);
-      }, T_DONE);
+    }
+
+    function fadeToSky() {
+      document.body.classList.remove('intro-locked');
+      root.classList.add('is-done');                        // phase 3: soft fade into the sky
+      setTimeout(openWelcomeCard, 500);
+      setTimeout(() => root.remove(), 1300);
     }
 
     // --- Drag the bow (pointer events cover mouse, pen and touch) ---

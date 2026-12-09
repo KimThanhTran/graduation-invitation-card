@@ -2390,3 +2390,78 @@ body.sky-mode .send-wish-btn {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==========================================================================
+   Sky page theme: pink & black (matches the gift box and warp tunnel)
+   [MÀU TRANG BẦU TRỜI — chỉnh tại đây]
+   ========================================================================== */
+body.sky-mode,
+.wish-modal {
+  --sky-neon: #ff2a85;
+  --sky-neon-rgb: 255, 42, 133;
+  --sky-deep: #9d174d;
+}
+
+body.sky-mode {
+  background: radial-gradient(ellipse at 50% 0%, #2a0f24 0%, #0d0610 55%, #050306 100%);
+}
+
+/* Dragging the sky must not select the names (it also caused a white drag ghost) */
+body.sky-mode .wish-layer,
+body.sky-mode .wish-star {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.sky-hud-actions {
+  background: rgba(20, 6, 16, 0.5);
+  border-color: rgba(var(--sky-neon-rgb), 0.25);
+}
+
+.sky-hud-actions .hud-icon-btn {
+  background: rgba(var(--sky-neon-rgb), 0.06);
+  border-color: rgba(var(--sky-neon-rgb), 0.28);
+}
+
+.sky-hud-actions .hud-icon-btn:hover {
+  background: rgba(var(--sky-neon-rgb), 0.16);
+  border-color: var(--sky-neon);
+  box-shadow: 0 0 12px rgba(var(--sky-neon-rgb), 0.4);
+}
+
+.wish-modal-card {
+  background:
+    radial-gradient(circle at 20% 0%, rgba(var(--sky-neon-rgb), 0.22), transparent 55%),
+    radial-gradient(circle at 90% 100%, rgba(126, 34, 206, 0.18), transparent 50%),
+    rgba(20, 8, 18, 0.5);
+  border-color: rgba(var(--sky-neon-rgb), 0.35);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.9), 0 0 60px rgba(var(--sky-neon-rgb), 0.22),
+              inset 0 1px 1px rgba(255, 255, 255, 0.18);
+}
+
+.wish-modal-name {
+  text-shadow: 0 0 18px rgba(var(--sky-neon-rgb), 0.6);
+}
+
+.wish-modal .btn-cyber-primary,
+.wish-modal .btn-cyber-primary:hover {
+  background: linear-gradient(135deg, var(--sky-neon) 0%, var(--sky-deep) 100%);
+  color: #fff;
+  box-shadow: 0 4px 20px rgba(var(--sky-neon-rgb), 0.45);
+}
+
+.send-wish-btn {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: linear-gradient(135deg, rgba(255, 42, 133, 0.9), rgba(157, 23, 77, 0.9));
+  animation-name: send-wish-glow-pink;
+}
+
+@keyframes send-wish-glow-pink {
+  0%, 100% { box-shadow: 0 6px 24px rgba(255, 42, 133, 0.35), 0 0 0 0 rgba(255, 42, 133, 0.45); }
+  50% { box-shadow: 0 6px 24px rgba(255, 42, 133, 0.5), 0 0 0 12px rgba(255, 42, 133, 0); }
+}
+
+.back-to-sky-btn {
+  background: linear-gradient(135deg, rgba(255, 42, 133, 0.9), rgba(157, 23, 77, 0.9));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 18px rgba(255, 42, 133, 0.4);
+}

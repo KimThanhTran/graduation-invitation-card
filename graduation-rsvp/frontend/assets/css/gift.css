@@ -7,15 +7,17 @@
 
 .gift-intro {
   /* ===== [MÀU SẮC — chỉnh tại đây] ===== */
-  --gi-bg-center: #3b2242;   /* nền ấm ở giữa */
-  --gi-bg-edge: #0e0913;     /* nền tối ở viền */
-  --gi-box-light: #f9a8c9;   /* thân hộp — phần sáng */
-  --gi-box-dark: #d9628f;    /* thân hộp — phần tối */
-  --gi-lid-light: #fbc4dc;   /* nắp hộp — mặt trước */
-  --gi-lid-top: #fde2ee;     /* nắp hộp — mặt trên */
-  --gi-ribbon: #fcd34d;      /* ruy băng & nơ */
-  --gi-ribbon-dark: #d99a0b; /* bóng của ruy băng */
-  --gi-light: 255, 214, 120; /* luồng sáng từ hộp (R, G, B) */
+  --gi-bg-center: #2a0f24;   /* nền hồng đen ở giữa */
+  --gi-bg-edge: #050306;     /* nền đen ở viền */
+  --gi-neon: #ff2a85;        /* viền neon hồng */
+  --gi-neon-rgb: 255, 42, 133;
+  --gi-glass: rgba(24, 8, 18, 0.36);       /* kính đen khói — mặt trước/sau/trái */
+  --gi-glass-dark: rgba(8, 2, 8, 0.5);    /* kính — mặt bên phải (khuất sáng) */
+  --gi-glass-top: rgba(58, 18, 42, 0.45);   /* kính — mặt trên nắp (đón sáng) */
+  --gi-core: 255, 92, 164;   /* lõi sáng hồng ấm bên trong hộp (R, G, B) */
+  --gi-bow-rim: #ffd6eb;     /* nơ — viền sáng (rim light); màu lụa nơ: #gi-bow-g trong index.html */
+  --gi-satin: rgba(255, 42, 133, 0.25);     /* nơ & ruy băng — lớp lụa hồng bán trong suốt (viền dùng --gi-neon) */
+  --gi-light: 255, 120, 180; /* luồng sáng hồng từ hộp (R, G, B) */
   --gi-hint: #f5e6ff;        /* chữ hướng dẫn */
   /* ===== [HẾT MÀU SẮC] ===== */
 
@@ -30,7 +32,7 @@
   justify-content: center;
   gap: calc(var(--gw) * 0.28);
   overflow: hidden;
-  background: radial-gradient(ellipse at 50% 42%, var(--gi-bg-center) 0%, #1c1024 55%, var(--gi-bg-edge) 100%);
+  background: radial-gradient(ellipse at 50% 42%, var(--gi-bg-center) 0%, #110811 55%, var(--gi-bg-edge) 100%);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -56,105 +58,189 @@
   transition: transform 1.2s ease;
 }
 
+/* Warp (warp.js): the gift spins down into the vortex */
+.gift-intro.is-warp .gi-stage {
+  transform: scale(0.05) rotate(40deg);
+  opacity: 0;
+  transition: transform 0.8s cubic-bezier(0.55, 0, 0.9, 0.45), opacity 0.8s ease-in;
+}
+
 /* Phase 3: the gift drifts back slightly while everything fades */
 .gift-intro.is-done .gi-stage {
   transform: scale(0.92);
 }
 
-/* ---------- The gift (2.5D: front faces + a trapezoid top face on the lid) ---------- */
+/* ---------- The gift: isometric smoky-glass cube with neon edges (pure CSS 3D) ---------- */
 .gi-gift {
   position: relative;
   width: var(--gw);
   height: var(--gw);
   --dx: 0px;     /* drag offset, set by gift.js */
   --dy: 0px;
+  --len: 0px;    /* length / angle of the pulled ribbon strand, set by gift.js */
+  --ang: 0rad;
   --p: 0;        /* drag progress 0..1 */
+  --bow-y: 33%;  /* where the bow sits (centre of the lid top on screen) */
+  /* box geometry: body S x H x S, lid LS x L x LS */
+  --S: calc(var(--gw) * 0.56);
+  --H: calc(var(--S) * 0.8);
+  --L: calc(var(--S) * 0.2);
+  --LS: calc(var(--S) * 1.08);
 }
 
+/* Idle: the whole gift floats up and down */
+.gi-float {
+  position: absolute;
+  inset: 0;
+  animation: gi-float 3.6s ease-in-out infinite;
+}
+
+@keyframes gi-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(calc(var(--gw) * -0.06)); }
+}
+
+/* Pink halo on the "floor": shrinks while the gift rises */
 .gi-shadow {
   position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: -5%;
-  height: 10%;
+  left: 18%;
+  right: 18%;
+  bottom: 2%;
+  height: 12%;
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.5), transparent 70%);
+  background: radial-gradient(ellipse, rgba(var(--gi-neon-rgb), 0.55), rgba(var(--gi-neon-rgb), 0.12) 45%, transparent 70%);
+  animation: gi-halo 3.6s ease-in-out infinite;
 }
 
-.gi-body {
+@keyframes gi-halo {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.82); opacity: 0.65; }
+}
+
+/* Warm pink core glowing through the glass (sits behind the cube) */
+.gi-core {
   position: absolute;
-  left: 7%;
-  bottom: 0;
-  width: 86%;
-  height: 58%;
-  border-radius: 0 0 8px 8px;
-  background: linear-gradient(90deg, var(--gi-box-dark) 0%, var(--gi-box-light) 38%, var(--gi-box-light) 55%, var(--gi-box-dark) 100%);
-  box-shadow: inset 0 14px 18px -10px rgba(80, 10, 40, 0.55);
+  left: 50%;
+  top: 62%;
+  width: calc(var(--S) * 1.15);
+  height: calc(var(--S) * 1.05);
+  margin: calc(var(--S) * -0.525) 0 0 calc(var(--S) * -0.575);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--gi-core), 1) 0%, rgba(var(--gi-core), 0.7) 28%, rgba(var(--gi-core), 0.25) 52%, transparent 70%);
+  animation: gi-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes gi-pulse {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+/* 3D frames: zero-size anchors, faces are centred on them */
+.gi-box,
+.gi-lid {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.gi-box {
+  left: 50%;
+  top: 62%;
+  transform: rotateX(-30deg) rotateY(-40deg);   /* isometric view: front, right and top faces */
 }
 
 .gi-lid {
-  position: absolute;
-  left: 2%;
-  top: 28%;
-  width: 96%;
-  height: 16%;
-  border-radius: 4px 4px 6px 6px;
-  background: linear-gradient(90deg, var(--gi-box-dark) 0%, var(--gi-lid-light) 40%, var(--gi-lid-light) 55%, var(--gi-box-dark) 100%);
-  box-shadow: 0 6px 10px -4px rgba(60, 5, 30, 0.5);
-  will-change: transform, opacity;
+  left: 0;
+  top: calc(var(--H) / -2 - var(--L) / 2);
+  will-change: transform;
 }
 
-/* Top face of the lid seen from slightly above */
-.gi-lid::before {
+.gi-face {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--fw);
+  height: var(--fh);
+  margin: calc(var(--fh) / -2) 0 0 calc(var(--fw) / -2);
+  background: var(--gi-glass);
+  border: 1px solid rgba(var(--gi-neon-rgb), 0.9);
+  box-shadow: 0 0 10px rgba(var(--gi-neon-rgb), 0.55), inset 0 0 16px rgba(var(--gi-neon-rgb), 0.28);
+}
+
+.gi-box > .gi-face { --fw: var(--S); --fh: var(--H); }
+.gi-lid > .gi-face { --fw: var(--LS); --fh: var(--L); }
+
+.gi-f-front { transform: translateZ(calc(var(--S) / 2)); }
+.gi-f-back { transform: rotateY(180deg) translateZ(calc(var(--S) / 2)); }
+.gi-f-right { transform: rotateY(90deg) translateZ(calc(var(--S) / 2)); background: var(--gi-glass-dark); }
+.gi-f-left { transform: rotateY(-90deg) translateZ(calc(var(--S) / 2)); }
+.gi-box > .gi-f-bottom { --fh: var(--S); transform: rotateX(-90deg) translateZ(calc(var(--H) / 2)); }
+.gi-l-front { transform: translateZ(calc(var(--LS) / 2)); }
+.gi-l-back { transform: rotateY(180deg) translateZ(calc(var(--LS) / 2)); }
+.gi-l-right { transform: rotateY(90deg) translateZ(calc(var(--LS) / 2)); background: var(--gi-glass-dark); }
+.gi-l-left { transform: rotateY(-90deg) translateZ(calc(var(--LS) / 2)); }
+.gi-lid > .gi-l-top { --fh: var(--LS); transform: rotateX(90deg) translateZ(calc(var(--L) / 2)); background: var(--gi-glass-top); }
+
+/* Satin ribbon wrapped around the box: neon-edged translucent stripe down every side, a cross on the lid */
+.gi-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 42%, var(--gi-neon) 42% 43.4%, var(--gi-satin) 43.4% 46%, rgba(255, 255, 255, 0.75) 46% 46.8%, var(--gi-satin) 46.8% 56.6%, var(--gi-neon) 56.6% 58%, transparent 58%);
+  transition: opacity 0.4s ease;
+}
+
+.gi-lid > .gi-l-top::after {
+  background: linear-gradient(90deg, transparent 42%, var(--gi-neon) 42% 43.4%, var(--gi-satin) 43.4% 46%, rgba(255, 255, 255, 0.75) 46% 46.8%, var(--gi-satin) 46.8% 56.6%, var(--gi-neon) 56.6% 58%, transparent 58%), linear-gradient(180deg, transparent 42%, var(--gi-neon) 42% 43.4%, var(--gi-satin) 43.4% 46%, rgba(255, 255, 255, 0.75) 46% 46.8%, var(--gi-satin) 46.8% 56.6%, var(--gi-neon) 56.6% 58%, transparent 58%);
+}
+
+/* The two bow tails draping over the front edge of the lid, ending in a V-cut */
+.gi-lid > .gi-l-front::before {
   content: "";
   position: absolute;
   left: 0;
-  right: 0;
-  bottom: 100%;
-  height: 70%;
-  background: linear-gradient(180deg, #fff3f8, var(--gi-lid-top));
-  clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
+  top: 0;
+  width: 100%;
+  height: 260%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ff1a75'/%3E%3Cstop offset='1' stop-color='%23b30047'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23g)' fill-opacity='0.92' stroke='%23ffd6eb' stroke-width='1.2' stroke-linejoin='round'%3E%3Cpath d='M71,0 L85,0 C86,30 84,60 88,96 L79,86 L69,94 C72,60 70,30 71,0 Z'/%3E%3Cpath d='M115,0 L129,0 C130,32 132,62 133,92 L124,84 L114,96 C116,60 114,30 115,0 Z'/%3E%3C/g%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='0.75' stroke-width='0.8'%3E%3Cpath d='M74,2 C74,30 73,58 72,88'/%3E%3Cpath d='M118,2 C118,30 118,58 117,88'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  filter: drop-shadow(2px 4px 3px rgba(15, 0, 10, 0.75));
+  transition: opacity 0.4s ease;
 }
 
-/* ---------- Ribbon ---------- */
+.gi-box > .gi-f-bottom::after {
+  display: none;
+}
+
+/* ---------- Pulled ribbon: a silk strand from the lid to the bow while dragging ---------- */
 .gi-ribbon {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  will-change: transform, opacity;
 }
 
-/* Vertical band over lid + body; leans toward the pull */
-.gi-band-v {
+.gi-strand {
   position: absolute;
   left: 50%;
-  top: 17%;
-  bottom: 0;
-  width: 13%;
-  background: linear-gradient(90deg, var(--gi-ribbon-dark), var(--gi-ribbon) 45%, var(--gi-ribbon-dark));
-  transform: translateX(calc(-50% + var(--dx) * 0.12)) skewX(calc(var(--p) * -10deg));
-  transform-origin: 50% 100%;
-}
-
-/* Band tied across the lid; stretches as the bow is pulled */
-.gi-band-h {
-  position: absolute;
-  left: 2%;
-  top: 31%;
-  width: 96%;
-  height: 8%;
-  background: linear-gradient(180deg, var(--gi-ribbon-dark), var(--gi-ribbon) 45%, var(--gi-ribbon-dark));
-  transform: scaleX(calc(1 + var(--p) * 0.45));
+  top: var(--bow-y);
+  width: var(--len);
+  height: calc(var(--gw) * 0.06);
+  margin-top: calc(var(--gw) * -0.03);
+  border-radius: 999px;
+  border: 1px solid var(--gi-neon);
+  background: linear-gradient(180deg, transparent 20%, rgba(255, 255, 255, 0.75) 20% 32%, var(--gi-satin) 32%);
+  box-shadow: 0 0 8px rgba(var(--gi-neon-rgb), 0.7);
+  transform: rotate(var(--ang));
   transform-origin: 0 50%;
 }
 
-/* Bow = the drag handle (follows the finger) */
+/* ---------- Bow = the drag handle (follows the finger) ---------- */
 .gi-bow {
   position: absolute;
   left: 50%;
-  top: 17%;
-  width: 46%;
-  height: 26%;
+  top: var(--bow-y);
+  width: 50%;
+  height: 30%;
   padding: 0;
   border: 0;
   background: none;
@@ -170,103 +256,144 @@
 }
 
 .gi-bow:focus-visible {
-  outline: 2px dashed var(--gi-ribbon);
+  outline: 2px dashed var(--gi-neon);
   outline-offset: 6px;
   border-radius: 12px;
 }
 
-.gi-loop,
-.gi-knot,
-.gi-tail {
+/* Same rotation as the box + rotateX(90deg) = lying flat on the lid's top plane (isometric) */
+.gi-bow svg {
   position: absolute;
-  display: block;
-  background: linear-gradient(135deg, var(--gi-ribbon), var(--gi-ribbon-dark));
-}
-
-.gi-loop {
-  top: 8%;
-  width: 46%;
-  height: 70%;
-  border-radius: 50% 50% 45% 45%;
-  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.18);
-}
-
-.gi-loop-l {
-  left: 2%;
-  transform: rotate(-28deg);
-}
-
-.gi-loop-r {
-  right: 2%;
-  transform: rotate(28deg);
-}
-
-.gi-knot {
   left: 50%;
-  top: 30%;
-  width: 20%;
-  height: 46%;
-  border-radius: 40%;
-  transform: translateX(-50%);
-  background: linear-gradient(180deg, #fde68a, var(--gi-ribbon-dark));
+  top: 50%;
+  width: var(--LS);
+  height: var(--LS);
+  margin: calc(var(--LS) / -2) 0 0 calc(var(--LS) / -2);
+  overflow: visible;
+  transform: rotateX(-30deg) rotateY(-40deg) rotateX(90deg);
+  filter: drop-shadow(0 0 3px rgba(var(--gi-neon-rgb), 0.7));
 }
 
-.gi-tail {
-  top: 62%;
-  width: 14%;
-  height: 60%;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+/* [MÀU NƠ] dense metallic satin (gradient #gi-bow-g in index.html) with a pale rim light */
+.gi-satin {
+  fill: url(#gi-bow-g);
+  fill-opacity: 0.92;
+  stroke: var(--gi-bow-rim);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
 }
 
-.gi-tail-l {
-  left: 34%;
-  transform: rotate(18deg);
+.gi-bow-shadow {
+  fill: rgba(15, 0, 10, 0.75);
 }
 
-.gi-tail-r {
-  right: 34%;
-  transform: rotate(-18deg);
+.gi-knot-glow {
+  animation: gi-pulse 2.4s ease-in-out infinite;
+}
+
+.gi-crease {
+  fill: none;
+  stroke: #8a0036;
+  stroke-width: 1.4;
+  stroke-opacity: 0.7;
+}
+
+.gi-hl {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.2;
+  stroke-opacity: 0.85;
+  stroke-linecap: round;
+}
+
+/* Light sweeping across the loops every few seconds */
+.gi-shine {
+  animation: gi-shine 3.4s ease-in-out infinite;
+}
+
+@keyframes gi-shine {
+  0%, 45% { transform: translateX(0) skewX(-20deg); }
+  100% { transform: translateX(300px) skewX(-20deg); }
+}
+
+/* Star dust drifting around the gift (spans made by gift.js; each gets --x0 --y0 --mx --my --s --t --d) */
+.gi-dust {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.gi-dust span {
+  position: absolute;
+  left: var(--x0);
+  top: var(--y0);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 25%, rgba(var(--gi-neon-rgb), 0.8) 50%, transparent 72%);
+  opacity: 0;
+  animation: gi-dust var(--t) ease-in-out var(--d) infinite;
+}
+
+@keyframes gi-dust {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 0; }
+  25% { opacity: 0.9; }
+  75% { opacity: 0.6; }
+  100% { transform: translate(var(--mx), var(--my)) scale(1); opacity: 0; }
 }
 
 /* Released before 50%: snap back with a little elastic overshoot */
 .gi-gift.is-spring .gi-bow,
-.gi-gift.is-spring .gi-band-v,
-.gi-gift.is-spring .gi-band-h {
-  transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+.gi-gift.is-spring .gi-strand {
+  transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* ---------- Phase 1: ribbon and bow slip off and fade ---------- */
+.gift-intro.is-untie .gi-face::after,
+.gift-intro.is-untie .gi-face::before,
+.gift-intro.is-untie .gi-ribbon {
+  opacity: 0;
+}
+
 .gift-intro.is-untie .gi-ribbon,
 .gift-intro.is-untie .gi-bow {
-  opacity: 0;
   transition: transform 0.5s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.45s ease;
 }
 
-.gift-intro.is-untie .gi-ribbon {
-  transform: translateX(70%);
-}
-
 .gift-intro.is-untie .gi-bow {
+  opacity: 0;
   transform: translate(calc(-50% + var(--gw) * 1.2), -60%) rotate(35deg);
 }
 
-/* ---------- Phase 2: lid bounces, then flies up and flips away ---------- */
+/* ---------- Phase 2: lid bounces, then flies up and tumbles away ---------- */
 .gift-intro.is-open .gi-lid {
   animation: gi-lid-off 0.95s cubic-bezier(0.3, 0, 0.4, 1) forwards;
 }
 
+.gift-intro.is-open .gi-lid > .gi-face {
+  animation: gi-lid-fade 0.95s ease-in forwards;
+}
+
 @keyframes gi-lid-off {
   0% { transform: none; }
-  18% { transform: translateY(-14%); }
-  32% { transform: translateY(6%); }
-  100% { transform: translate(-25%, -520%) rotate(-38deg) scale(0.85); opacity: 0; }
+  18% { transform: translateY(calc(var(--S) * -0.14)); }
+  32% { transform: translateY(calc(var(--S) * 0.04)); }
+  100% { transform: translate3d(calc(var(--S) * -0.5), calc(var(--S) * -2.8), 0) rotateX(55deg) rotateZ(-35deg) scale(0.85); }
+}
+
+@keyframes gi-lid-fade {
+  0%, 45% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 /* Light pouring out of the box mouth (static gradient; only opacity/scale/rotation animate) */
 .gi-light {
   position: absolute;
   left: 50%;
-  top: 44%;
+  top: 36%;
   width: calc(var(--gw) * 2.8);
   height: calc(var(--gw) * 2.8);
   margin: calc(var(--gw) * -1.4) 0 0 calc(var(--gw) * -1.4);
@@ -297,7 +424,7 @@
 .gi-sparkles {
   position: absolute;
   left: 50%;
-  top: 44%;
+  top: 36%;
   width: 0;
   height: 0;
 }
@@ -354,8 +481,8 @@
 .welcome-card-inner {
   width: min(100%, 520px);
   padding: 2.25rem 1.75rem 1.75rem;
-  border-color: rgba(253, 230, 138, 0.35);
-  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.9), 0 0 70px rgba(255, 214, 120, 0.22),
+  border-color: rgba(255, 42, 133, 0.45);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.9), 0 0 70px rgba(255, 42, 133, 0.25),
               inset 0 1px 1px rgba(255, 255, 255, 0.2);
 }
 
@@ -364,7 +491,7 @@
   content: "";
   position: absolute;
   inset: 10px;
-  border: 1px solid rgba(253, 230, 138, 0.28);
+  border: 1px solid rgba(255, 42, 133, 0.3);
   border-radius: calc(var(--radius-lg, 20px) - 8px);
   pointer-events: none;
 }
@@ -375,7 +502,7 @@
   font-size: clamp(1.4rem, 5.5vw, 1.9rem);
   line-height: 1.25;
   color: #fff;
-  text-shadow: 0 0 22px rgba(255, 214, 120, 0.45);
+  text-shadow: 0 0 22px rgba(255, 42, 133, 0.55);
 }
 
 .welcome-text {
@@ -389,5 +516,5 @@
   margin-bottom: 1.5rem;
   font-family: var(--font-mono, monospace);
   font-size: 0.85rem;
-  color: #fde68a;
+  color: #f9a8d4;
 }
