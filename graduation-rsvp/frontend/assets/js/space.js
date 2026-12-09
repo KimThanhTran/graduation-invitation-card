@@ -320,15 +320,22 @@
     const extra = (window.WISHES || []).filter(valid);
     const api = window.APP_CONFIG && window.APP_CONFIG.API_URL;
     if (!api) return extra;
-    try {
-      // No Content-Type header -> sent as text/plain, which avoids a CORS preflight to Apps Script
-      const res = await fetch(api, { method: 'POST', body: JSON.stringify({ action: 'wishes' }) });
-      const data = await res.json();
-      return (Array.isArray(data.wishes) ? data.wishes : []).filter(valid).concat(extra);
-    } catch (err) {
-      console.warn('[space] could not load wishes from the sheet', err);
-      return extra;
+    // Apps Script sometimes answers with a temporary error page (cold start, burst of visitors),
+    // which the browser reports as a CORS failure: try again a couple of times before giving up
+    const delays = [0, 1500, 4000];
+    for (let i = 0; i < delays.length; i++) {
+      if (delays[i]) await new Promise((r) => setTimeout(r, delays[i]));
+      try {
+        // No Content-Type header -> sent as text/plain, which avoids a CORS preflight to Apps Script
+        const res = await fetch(api, { method: 'POST', body: JSON.stringify({ action: 'wishes' }) });
+        const data = await res.json();
+        if (!Array.isArray(data.wishes)) throw new Error('unexpected reply');
+        return data.wishes.filter(valid).concat(extra);
+      } catch (err) {
+        console.warn('[space] could not load wishes from the sheet (try ' + (i + 1) + ')', err);
+      }
     }
+    return extra;
   }
 
   /* ----------------------------------------------------------------
