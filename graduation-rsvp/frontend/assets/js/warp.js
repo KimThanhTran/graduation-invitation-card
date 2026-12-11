@@ -5,7 +5,8 @@
  *  1. VORTEX  — a white-blue swirl grows out of the box while the gift is sucked into it.
  *  2. WARP    — the camera dives down a nebula tunnel; star streaks rush past faster and faster, twisting.
  *  3. BLOOM   — at top speed the centre glows softly over the whole screen (0.4 s).
- *  4. ARRIVE  — the glow fades away to reveal the wish sky; onArrive() opens the thank-you card.
+ *  4. TITLE   — the glow turns into a dark pink-black screen where "KIM THANH / GRADUATION" glows in, then fades.
+ *  5. ARRIVE  — the dark screen fades away to reveal the wish sky; onArrive() opens the thank-you card.
  * Returns false when WebGL is unavailable, so gift.js can use its plain fade instead.
  */
 (function () {
@@ -22,7 +23,14 @@
   const T_VORTEX = 0.8;    // giây: tâm xoáy hiện ra, hộp quà bị hút vào
   const T_WARP = 2.4;      // giây: lao trong đường hầm (tăng tốc dần)
   const T_BLOOM = 0.4;     // giây: bùng sáng ở cuối đường hầm
-  const T_SETTLE = 1.2;    // giây: ánh sáng dịu xuống, lộ ra bầu trời lời chúc
+  const T_SETTLE = 1.2;    // giây: màn tối mờ dần, lộ ra bầu trời lời chúc
+  // ===== [CHỮ CUỐI ĐƯỜNG HẦM — chỉnh tại đây] =====
+  const TITLE_LINES = ['KIM THANH', 'GRADUATION'];   // mỗi phần tử là một dòng
+  const TITLE_FONT = 'Italiana';                     // Google Font, nạp trong index.html
+  const TITLE_COLOR = '#ffe4f1';                     // màu chữ (hồng rất nhạt)
+  const TITLE_GLOW = '255, 42, 133';                 // màu viền sáng neon (R, G, B)
+  const TITLE_BG = 'radial-gradient(circle at 50% 50%, #2a0f24 0%, #050306 75%)';  // nền hồng đen như hộp quà
+  const T_TITLE = 2;       // giây: cả hiệu ứng chữ (25% trượt lên · 50% đứng yên ≈ 1 giây · 25% trượt lên & mờ) — keyframes ở cuối gift.css
   const MAX_SPEED = 600;   // tốc độ tối đa (đơn vị/giây)
   const MAX_TWIST = 1.6;   // tốc độ xoáy quanh trục tâm (rad/giây)
   // ===== [HẾT] =====
@@ -91,6 +99,28 @@
       background:radial-gradient(circle at 50% 50%, rgba(${BLOOM_CENTER},1) 0%, rgba(${BLOOM_CENTER},0.92) 30%, rgba(${BLOOM_EDGE},0.85) 100%);
       transition:opacity ${T_BLOOM}s cubic-bezier(0.4, 0, 0.6, 1)`;
     document.body.appendChild(bloom);
+
+    // Title screen sits above the glow; it fades in once we leave the tunnel
+    const title = document.createElement('div');
+    title.className = 'warp-title';  // exempt from the reduced-motion override in style.css
+    title.setAttribute('aria-hidden', 'true');
+    title.style.cssText = `position:fixed;inset:0;z-index:10003;pointer-events:none;opacity:0;
+      display:flex;align-items:center;justify-content:center;background:${TITLE_BG};
+      transition:opacity 0.5s ease`;
+    const words = document.createElement('div');
+    words.style.cssText = `font-family:'${TITLE_FONT}',serif;font-weight:400;color:${TITLE_COLOR};text-align:center;
+      font-size:clamp(2.2rem, 9.5vw, 6.5rem);line-height:1.15;letter-spacing:0.14em;margin-right:-0.14em;
+      text-shadow:0 0 6px rgba(${TITLE_GLOW},0.9),0 0 22px rgba(${TITLE_GLOW},0.6),0 0 60px rgba(${TITLE_GLOW},0.35);
+      --warp-title-dur:${T_TITLE}s`;
+    words.className = 'warp-title-text';
+    TITLE_LINES.forEach((line) => {
+      const el = document.createElement('div');
+      el.textContent = line;
+      words.appendChild(el);
+    });
+    title.appendChild(words);
+    document.body.appendChild(title);
+    if (document.fonts) document.fonts.load(`1em '${TITLE_FONT}'`).catch(() => {});  // fetch now, not when shown
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 1000);
@@ -195,7 +225,7 @@
       raf = requestAnimationFrame(frame);
     }
 
-    // 4. Tear down the tunnel behind the glow, then let the glow fade to reveal the sky
+    // 4-5. Tear down the tunnel behind the glow, show the title, then reveal the sky
     function arrive() {
       cancelAnimationFrame(raf);
       removeEventListener('resize', onResize);
@@ -203,10 +233,23 @@
       vortexMat.dispose(); glowTex.dispose(); renderer.dispose();
       canvas.remove();
       document.body.classList.remove('is-warping');
-      onArrive();
-      bloom.style.transition = `opacity ${T_SETTLE}s cubic-bezier(0.2, 0, 0.2, 1)`;
-      bloom.style.opacity = '0';
-      setTimeout(() => bloom.remove(), T_SETTLE * 1000 + 100);
+      onArrive();  // sky and thank-you card get ready behind the title screen
+
+      title.style.opacity = '1';
+      setTimeout(() => bloom.remove(), 600);
+      words.classList.add('is-playing');
+
+      // When the text has gone, fade the dark screen to reveal the sky, then take it out of the page
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        title.style.transition = `opacity ${T_SETTLE}s cubic-bezier(0.2, 0, 0.2, 1)`;
+        title.style.opacity = '0';
+        setTimeout(() => { title.style.display = 'none'; title.remove(); }, T_SETTLE * 1000 + 100);
+      };
+      words.addEventListener('animationend', finish, { once: true });
+      setTimeout(finish, T_TITLE * 1000 + 500);  // in case animationend never fires
     }
 
     raf = requestAnimationFrame(frame);

@@ -518,3 +518,21 @@
   font-size: 0.85rem;
   color: #f9a8d4;
 }
+
+/* ===== [CHỮ CUỐI ĐƯỜNG HẦM — "KIM THANH / GRADUATION" (warp.js)] =====
+   0–25%: từ dưới tâm 40px trượt lên & rõ dần · 25–75%: đứng yên · 75–100%: trượt lên 40px & mờ hẳn.
+   Thời lượng đặt bằng T_TITLE trong warp.js. */
+.warp-title-text {
+  opacity: 0;
+}
+
+.warp-title-text.is-playing {
+  animation: warp-title var(--warp-title-dur, 2s) cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+@keyframes warp-title {
+  0%   { opacity: 0; transform: translateY(40px); }
+  25%  { opacity: 1; transform: translateY(0); }
+  75%  { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-40px); }
+}

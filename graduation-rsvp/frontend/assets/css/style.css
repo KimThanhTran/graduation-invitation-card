@@ -2396,11 +2396,11 @@ body.sky-mode .send-wish-btn {
   .wish-modal-name { font-size: 1.35rem; }
 }
 
-/* The gift intro is exempt: it only plays when the guest pulls the ribbon themselves */
+/* The gift intro (and its tunnel title) is exempt: it only plays when the guest pulls the ribbon themselves */
 @media (prefers-reduced-motion: reduce) {
-  :not(.gift-intro, .gift-intro *),
-  :not(.gift-intro, .gift-intro *)::before,
-  :not(.gift-intro, .gift-intro *)::after {
+  :not(.gift-intro, .gift-intro *, .warp-title, .warp-title *),
+  :not(.gift-intro, .gift-intro *, .warp-title, .warp-title *)::before,
+  :not(.gift-intro, .gift-intro *, .warp-title, .warp-title *)::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
