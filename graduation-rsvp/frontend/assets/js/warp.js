@@ -256,7 +256,7 @@
         setTimeout(() => { title.style.display = 'none'; title.remove(); }, T_SETTLE * 1000 + 100);
       };
       words.addEventListener('animationend', finish, { once: true });
-      setTimeout(finish, T_TITLE * 1000 + 500);  // in case animationend never fires
+      setTimeout(finish, T_TITLE * 1000 + 3000);  // safety net only: animationend normally fires first, even on a slow phone
     }
 
     raf = requestAnimationFrame(frame);
