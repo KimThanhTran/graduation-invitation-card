@@ -25,7 +25,7 @@
   const T_BLOOM = 0.4;     // giây: bùng sáng ở cuối đường hầm
   const T_SETTLE = 1.2;    // giây: màn tối mờ dần, lộ ra bầu trời lời chúc
   // ===== [CHỮ CUỐI ĐƯỜNG HẦM — chỉnh tại đây] =====
-  const TITLE_LINES = ['KIM THANH', 'GRADUATION'];   // mỗi phần tử là một dòng
+  const TITLE_LINES = ['KIM THA[N]H', 'GRADUATION']; // mỗi phần tử là một dòng; chữ trong [ ] bị lật ngược (THAИH)
   const TITLE_FONT = 'Italiana';                     // Google Font, nạp trong index.html
   const TITLE_COLOR = '#ffe4f1';                     // màu chữ (hồng rất nhạt)
   const TITLE_GLOW = '255, 42, 133';                 // màu viền sáng neon (R, G, B)
@@ -115,7 +115,14 @@
     words.className = 'warp-title-text';
     TITLE_LINES.forEach((line) => {
       const el = document.createElement('div');
-      el.textContent = line;
+      // "[X]" → X mirrored; spacing goes in a margin outside the flip so the gap stays on the right
+      line.split(/(\[.\])/).forEach((part) => {
+        if (!/^\[.\]$/.test(part)) return el.append(part);
+        const flip = document.createElement('span');
+        flip.textContent = part[1];
+        flip.style.cssText = 'display:inline-block;transform:scaleX(-1);letter-spacing:0;margin-right:0.14em';
+        el.appendChild(flip);
+      });
       words.appendChild(el);
     });
     title.appendChild(words);
